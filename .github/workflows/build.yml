@@ -20,9 +20,15 @@ jobs:
       - name: Install
         working-directory: app
         run: npm install
-      - name: Copy PeerJS
+      - name: Copy Supabase library
         working-directory: app
-        run: cp node_modules/peerjs/dist/peerjs.min.js www/peerjs.min.js
+        run: cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/supabase.js
+      - name: Write Supabase config
+        working-directory: app
+        env:
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: printf 'window.APP_CONFIG={url:"%s",key:"%s"};\n' "$SB_URL" "$SB_KEY" > www/config.js
       - name: Add Android
         working-directory: app
         run: npx cap add android && npx cap sync android
